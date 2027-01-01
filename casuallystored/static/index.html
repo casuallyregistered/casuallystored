@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CasuallyStored · Local Encrypted Password Vault</title>
+  <link rel="icon" type="image/png" href="/static/assets/brand/app-icon.png?v=5" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=4" />
+</head>
+<body>
+  <!-- Custom Editorial SVG Icon Sprite (zero emojis) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/><circle cx="12" cy="16" r="1"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 7.6-1.7"/><circle cx="12" cy="16" r="1"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9"/><path d="M17 12v3"/><path d="M20 12v2.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.8-3.1 8.4-7.5 9.8-4.4-1.4-7.5-5-7.5-9.8V6L12 3z"/><path d="M9.2 12.2l1.9 1.9 3.8-4"/></symbol>
+    <symbol id="i-vault" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V7"/><path d="M12 17v-1.5"/><path d="M15.5 12H17"/><path d="M7 12h1.5"/></symbol>
+    <symbol id="i-login" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 19a6.5 6.5 0 0 1 13 0"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 3v4h4"/><path d="M8 12h8"/><path d="M8 16h5"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 10l3 2.5-3 2.5"/><path d="M12.5 15h4"/></symbol>
+    <symbol id="i-passkey" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8.5" r="3.5"/><path d="M3.5 19a6 6 0 0 1 9.5-4.8"/><circle cx="17.5" cy="14.5" r="2.5"/><path d="M19.3 16.3L21.5 18.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.2 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.2 5.9-.9L12 3.5z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16.5 16.5 0 0 1-3.3 4"/><path d="M6.4 6.6A16.5 16.5 0 0 0 2.5 12s3.5 6.5 9.5 6.5a9.6 9.6 0 0 0 4.8-1.3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0 2 5.3"/><path d="M20 4v7h-7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 11.5L12 16l4.5-4.5"/><path d="M4 19h16"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5"/><path d="M7.5 9.5L12 5l4.5 4.5"/><path d="M4 19h16"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h4"/><path d="M12 17h8"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/><path d="M6.5 7l1 12.5A2 2 0 0 0 9.5 21h5a2 2 0 0 0 2-1.5L17.5 7"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5l4 4L8 20H4v-4L15.5 4.5z"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 13h4"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5"/><path d="M10 14L19 5"/><path d="M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z"/><path d="M19 17l.9 2.1L22 20l-2.1.9L19 23l-.9-2.1L16 20l2.1-.9L19 17z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.2 16.5a1 1 0 0 1-.9 1.5H3.7a1 1 0 0 1-.9-1.5L12 3z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17.2" r=".7" fill="currentColor"/></symbol>
+  </svg>
+
+  <!-- GUARD WALL OVERLAY (Clean Editorial Sand Band + Seamless Transparent Mascot Cutout) -->
+  <section id="guard-wall-screen" class="guard-wall-screen">
+    <div class="guard-wall-card">
+      <div class="gw-banner-band">
+        <div>
+          <span class="eyebrow">SELF-HOSTED · SCRYPT + AES-256-GCM · 127.0.0.1</span>
+          <h2 class="gw-banner-title">CasuallyStored</h2>
+          <p class="gw-banner-sub">Your calm local-first password vault, 2FA authenticator, and Guard Wall.</p>
+          <div class="gw-chip-row">
+            <span class="mono-badge peach">AES-256-GCM</span>
+            <span class="mono-badge sage">Passkeys</span>
+            <span class="mono-badge lav">TOTP 2FA</span>
+          </div>
+        </div>
+        <div class="gw-cutout-wrap">
+          <span class="gw-blob" aria-hidden="true"></span>
+          <img src="/static/assets/mascots/mascot-lock-safe.png?v=4" alt="Casual User with vault safe" class="gw-cutout-img" />
+        </div>
+      </div>
+
+      <div class="gw-body">
+        <div class="gw-header-row">
+          <div>
+            <span class="eyebrow" id="gw-mode-badge">GUARD WALL LOCKED</span>
+            <h1 id="gw-title">Unlock your local vault</h1>
+            <p class="muted" id="gw-subtitle">Enter your master passphrase to decrypt your vault key in memory.</p>
+          </div>
+          <div class="gw-stat-pill" id="gw-count-pill" hidden>
+            <svg class="ic-sm"><use href="#i-lock"/></svg>
+            <span id="gw-item-count">0 encrypted entries</span>
+          </div>
+        </div>
+
+        <form id="gw-form" class="gw-form" autocomplete="off">
+          <div class="field">
+            <label for="gw-passphrase">Master passphrase</label>
+            <div class="input-with-btn">
+              <input id="gw-passphrase" type="password" placeholder="Enter at least 8 characters..." required minlength="8" autocomplete="current-password" />
+              <button type="button" class="icon-btn" id="gw-toggle-vis" aria-pressed="false" title="Show passphrase">
+                <svg class="ic"><use href="#i-eye"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="field" id="gw-confirm-wrap" hidden>
+            <label for="gw-confirm">Confirm master passphrase</label>
+            <input id="gw-confirm" type="password" placeholder="Repeat master passphrase" autocomplete="new-password" />
+            <div class="strength-bar-wrap" id="gw-strength-wrap">
+              <div class="strength-track"><div class="strength-fill" id="gw-strength-fill"></div></div>
+              <span class="mono-sm muted" id="gw-strength-label">Enter passphrase to measure entropy</span>
+            </div>
+          </div>
+
+          <p class="form-error" id="gw-error" hidden></p>
+
+          <div class="gw-actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="gw-submit-btn">
+              <svg class="ic"><use href="#i-unlock"/></svg>
+              <span id="gw-submit-label">Unlock Vault</span>
+            </button>
+            <span class="gw-tech-note">Zero cloud sync · Local SQLite WAL</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE APP -->
+  <div id="app-shell" class="app-shell" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <img src="/static/assets/brand/app-icon.png?v=5" alt="CasuallyStored" class="brand-avatar" />
+        <div>
+          <div class="brand-name">CasuallyStored</div>
+          <div class="brand-sub">Casual Workshop</div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="global-search-box">
+          <svg class="ic muted-ic"><use href="#i-search"/></svg>
+          <input id="vault-search" type="search" placeholder="Search vault or press Ctrl+K..." />
+          <kbd>Ctrl+K</kbd>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="status-wrap">
+          <button type="button" class="status-pill" id="autolock-pill" aria-expanded="false" title="Click to adjust Guard Wall idle timeout">
+            <span class="status-dot"></span>
+            <span>Vault Active</span>
+            <span class="status-time" id="autolock-label">10:00</span>
+          </button>
+          <div class="status-popover" id="status-popover" hidden>
+            <div class="status-popover-head">Idle auto-lock timer</div>
+            <div class="timeout-pills">
+              <button type="button" class="timeout-opt" data-quick-lock="1">1m</button>
+              <button type="button" class="timeout-opt" data-quick-lock="5">5m</button>
+              <button type="button" class="timeout-opt" data-quick-lock="10">10m</button>
+              <button type="button" class="timeout-opt" data-quick-lock="30">30m</button>
+            </div>
+            <button type="button" class="btn btn-soft" id="btn-extend-timer" style="width:100%;padding:.36rem .75rem;font-size:.78rem">Reset countdown now</button>
+            <span class="mono-sm muted" id="status-popover-hint">Refresh &amp; 2FA ticks keep your real remaining time.</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-new-item">
+          <svg class="ic"><use href="#i-plus"/></svg>
+          <span>New Entry</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="btn-lock-now" title="Lock vault & zero key in memory">
+          <svg class="ic"><use href="#i-lock"/></svg>
+          <span>Lock</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <nav class="side-nav" aria-label="Vault navigation">
+          <div class="nav-group-label">Vault</div>
+          <button type="button" class="nav-item active" data-view="vault">
+            <svg class="ic"><use href="#i-vault"/></svg>
+            <span>All Entries</span>
+            <span class="nav-badge" id="nav-count-all">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="totp">
+            <svg class="ic"><use href="#i-clock"/></svg>
+            <span>2FA Authenticator</span>
+            <span class="nav-badge" id="nav-count-totp">0</span>
+          </button>
+
+          <div class="nav-group-label">Tools</div>
+          <button type="button" class="nav-item" data-view="generator">
+            <svg class="ic"><use href="#i-key"/></svg>
+            <span>Password Generator</span>
+          </button>
+          <button type="button" class="nav-item" data-view="audit">
+            <svg class="ic"><use href="#i-shield"/></svg>
+            <span>Guard Wall Audit</span>
+            <span class="nav-badge" id="nav-audit-score">—</span>
+          </button>
+
+          <div class="nav-group-label">Local Data</div>
+          <button type="button" class="nav-item" data-view="backups">
+            <svg class="ic"><use href="#i-download"/></svg>
+            <span>Backups &amp; Import</span>
+          </button>
+          <button type="button" class="nav-item" data-view="settings">
+            <svg class="ic"><use href="#i-sliders"/></svg>
+            <span>Guard Wall Settings</span>
+          </button>
+        </nav>
+      </aside>
+
+      <main class="content">
+        <!-- VIEW 1: VAULT -->
+        <section id="view-vault" class="view active">
+          <div class="view-head">
+            <div>
+              <span class="eyebrow">ENCRYPTED STUDIO</span>
+              <h2>Your local vault</h2>
+              <p class="muted">Every credential, card, note, and TOTP secret is encrypted individually with AES-256-GCM.</p>
+            </div>
+          </div>
+
+          <!-- Benchmate-style 4 pastel summary tiles -->
+          <div class="pastel-strip">
+            <div class="pastel-tile t-apricot">
+              <span>Encrypted Entries</span>
+              <strong id="stat-entries">0</strong>
+            </div>
+            <div class="pastel-tile t-sage" id="stat-score-tile">
+              <span>Guard Wall Score</span>
+              <strong id="stat-score">100 / 100</strong>
+            </div>
+            <div class="pastel-tile t-lav">
+              <span>2FA Tokens</span>
+              <strong id="stat-totp">0</strong>
+            </div>
+            <div class="pastel-tile t-sand">
+              <span>Vault Bind</span>
+              <strong>127.0.0.1</strong>
+            </div>
+          </div>
+
+          <div class="pill-tabs" id="vault-cat-tabs" role="tablist">
+            <button type="button" class="pill-tab active" data-cat="all">All</button>
+            <button type="button" class="pill-tab" data-cat="login"><svg class="ic-sm"><use href="#i-login"/></svg> Logins</button>
+            <button type="button" class="pill-tab" data-cat="card"><svg class="ic-sm"><use href="#i-card"/></svg> Cards</button>
+            <button type="button" class="pill-tab" data-cat="api_key"><svg class="ic-sm"><use href="#i-terminal"/></svg> API Keys</button>
+            <button type="button" class="pill-tab" data-cat="note"><svg class="ic-sm"><use href="#i-note"/></svg> Notes</button>
+            <button type="button" class="pill-tab" data-cat="passkey"><svg class="ic-sm"><use href="#i-passkey"/></svg> Passkeys</button>
+            <button type="button" class="pill-tab" data-cat="favorites"><svg class="ic-sm"><use href="#i-star"/></svg> Favorites</button>
+            <button type="button" class="pill-tab" data-cat="archived"><svg class="ic-sm"><use href="#i-archive"/></svg> Archived</button>
+          </div>
+
+          <div id="vault-empty" class="empty-vault-card" hidden>
+            <div class="empty-vault-row">
+              <div>
+                <span class="eyebrow">READY FOR ENTRY #1</span>
+                <h3>Your vault is quiet.</h3>
+                <p>Add your first login, API key, card, or encrypted note — or import an existing Chrome or Bitwarden CSV export.</p>
+                <div class="empty-actions mt-md">
+                  <button type="button" class="btn btn-primary" id="btn-empty-add">
+                    <svg class="ic"><use href="#i-plus"/></svg>
+                    <span>Add First Entry</span>
+                  </button>
+                  <button type="button" class="btn btn-ghost" data-jump="backups">
+                    <svg class="ic"><use href="#i-upload"/></svg>
+                    <span>Import CSV</span>
+                  </button>
+                </div>
+              </div>
+              <img src="/static/assets/mascots/mascot-vault-laptop.png?v=2" alt="Casual User resting chin beside laptop" class="empty-cutout-img" />
+            </div>
+          </div>
+
+          <div id="vault-grid" class="vault-grid"></div>
+        </section>
+
+        <!-- VIEW 2: 2FA AUTHENTICATOR STUDIO -->
+        <section id="view-totp" class="view" hidden>
+          <div class="studio-hero-card t-lav">
+            <div>
+              <span class="eyebrow">RFC 6238 OFFLINE AUTHENTICATOR</span>
+              <h2>2FA Authenticator Studio</h2>
+              <p class="muted">Generate time-based verification codes locally with 30-second countdown rings.</p>
+            </div>
+            <img src="/static/assets/mascots/mascot-totp-token.png?v=3" alt="Casual User holding authenticator token card" class="studio-hero-img" />
+          </div>
+
+          <div class="card studio-split">
+            <div class="stack">
+              <div>
+                <h3>Add or verify a 2FA secret</h3>
+                <p class="muted" style="margin:0;font-size:.86rem">Paste a Base32 setup key or an <code>otpauth://totp/...</code> URI to preview and save straight to your vault.</p>
+              </div>
+              <div class="field">
+                <label for="totp-service-name">Service name (optional for quick save)</label>
+                <input id="totp-service-name" type="text" placeholder="e.g. GitHub · casuallyregistered" />
+              </div>
+              <div class="field">
+                <label for="totp-test-input">Base32 key or <code>otpauth://</code> URI</label>
+                <input id="totp-test-input" type="text" placeholder="JBSWY3DPEHPK3PXP or otpauth://totp/..." />
+              </div>
+              <div class="inline-row">
+                <button type="button" class="btn btn-primary" id="btn-totp-test">Verify Code</button>
+                <button type="button" class="btn btn-soft" id="btn-totp-save">Save 2FA to Vault</button>
+              </div>
+              <p class="form-error" id="totp-test-err" hidden></p>
+            </div>
+
+            <div class="totp-preview-surface">
+              <span class="eyebrow" style="margin-bottom:.65rem">LIVE CODE PREVIEW</span>
+              <div class="totp-live-mock" id="totp-live-mock">
+                <div>
+                  <div class="mock-issuer" id="totp-mock-issuer">OFFLINE TOTP · SHA1</div>
+                  <div class="mock-title" id="totp-mock-title">Paste a secret to preview</div>
+                  <div class="totp-code-big" id="totp-mock-code">--- ---</div>
+                </div>
+                <div class="totp-ring-wrap">
+                  <svg viewBox="0 0 48 48">
+                    <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="4" />
+                    <circle id="totp-mock-ring" cx="24" cy="24" r="20" fill="none" stroke="#9ec4a5" stroke-width="4" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="0" />
+                  </svg>
+                  <span id="totp-mock-rem" style="color:#faf7f1">30s</span>
+                </div>
+              </div>
+              <div class="inline-row mt-sm" style="justify-content:space-between">
+                <span class="mono-sm muted">Click code to copy with auto-clear</span>
+                <button type="button" class="btn btn-ghost" id="btn-copy-mock-totp" style="padding:.34rem .8rem;font-size:.8rem" hidden>Copy code</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-lg">
+            <span class="eyebrow" style="margin-bottom:.75rem">SAVED VAULT 2FA TOKENS</span>
+            <div id="totp-grid" class="totp-grid"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: GENERATOR STUDIO -->
+        <section id="view-generator" class="view" hidden>
+          <div class="studio-hero-card t-apricot">
+            <div>
+              <span class="eyebrow">CSPRNG SECRET STUDIO</span>
+              <h2>Password Generator</h2>
+              <p class="muted">Generate high-entropy passwords, passphrases, PINs, or API tokens offline.</p>
+            </div>
+            <img src="/static/assets/mascots/mascot-generator-toggles.png?v=2" alt="Casual User adjusting password sliders" class="studio-hero-img" />
+          </div>
+
+          <div class="card">
+            <div class="pill-tabs" id="gen-mode-tabs">
+              <button type="button" class="pill-tab active" data-gen-mode="password">Random Password</button>
+              <button type="button" class="pill-tab" data-gen-mode="passphrase">Passphrase</button>
+              <button type="button" class="pill-tab" data-gen-mode="pin">Numeric PIN</button>
+              <button type="button" class="pill-tab" data-gen-mode="token">API Token</button>
+            </div>
+
+            <div class="gen-output-box">
+              <code id="gen-output" class="gen-output">Generating...</code>
+              <div class="gen-output-actions">
+                <button type="button" class="icon-btn" id="btn-gen-copy" title="Copy generated secret"><svg class="ic"><use href="#i-copy"/></svg></button>
+                <button type="button" class="icon-btn" id="btn-gen-refresh" title="Regenerate"><svg class="ic"><use href="#i-refresh"/></svg></button>
+              </div>
+            </div>
+
+            <div class="strength-bar-wrap">
+              <div class="strength-track"><div class="strength-fill" id="gen-strength-fill"></div></div>
+              <div class="gen-metrics">
+                <span class="mono-sm" id="gen-strength-label">—</span>
+                <span class="mono-sm muted" id="gen-crack-time">—</span>
+              </div>
+            </div>
+
+            <div id="gen-controls-password" class="gen-controls">
+              <div class="field">
+                <div class="field-row">
+                  <label for="gen-length">Total length</label>
+                  <span class="mono-badge" id="gen-length-val">20 chars</span>
+                </div>
+                <input id="gen-length" type="range" min="8" max="64" value="20" />
+              </div>
+
+              <div class="rule-grid" id="gen-char-toggles">
+                <div class="rule-card" id="rule-card-upper">
+                  <div class="rule-card-left">
+                    <button type="button" class="rule-switch" id="sw-upper" aria-pressed="true" aria-label="Toggle uppercase"></button>
+                    <div>
+                      <div class="rule-card-title">Uppercase</div>
+                      <div class="rule-card-sub">A–Z minimum</div>
+                    </div>
+                  </div>
+                  <div class="stepper">
+                    <button type="button" class="step-btn" data-step="upper" data-delta="-1">−</button>
+                    <span class="step-val" id="min-upper-val">4</span>
+                    <button type="button" class="step-btn" data-step="upper" data-delta="1">+</button>
+                  </div>
+                </div>
+
+                <div class="rule-card" id="rule-card-lower">
+                  <div class="rule-card-left">
+                    <button type="button" class="rule-switch" id="sw-lower" aria-pressed="true" aria-label="Toggle lowercase"></button>
+                    <div>
+                      <div class="rule-card-title">Lowercase</div>
+                      <div class="rule-card-sub">a–z minimum</div>
+                    </div>
+                  </div>
+                  <div class="stepper">
+                    <button type="button" class="step-btn" data-step="lower" data-delta="-1">−</button>
+                    <span class="step-val" id="min-lower-val">4</span>
+                    <button type="button" class="step-btn" data-step="lower" data-delta="1">+</button>
+                  </div>
+                </div>
+
+                <div class="rule-card" id="rule-card-digits">
+                  <div class="rule-card-left">
+                    <button type="button" class="rule-switch" id="sw-digits" aria-pressed="true" aria-label="Toggle numbers"></button>
+                    <div>
+                      <div class="rule-card-title">Numbers</div>
+                      <div class="rule-card-sub">0–9 minimum</div>
+                    </div>
+                  </div>
+                  <div class="stepper">
+                    <button type="button" class="step-btn" data-step="digits" data-delta="-1">−</button>
+                    <span class="step-val" id="min-digits-val">3</span>
+                    <button type="button" class="step-btn" data-step="digits" data-delta="1">+</button>
+                  </div>
+                </div>
+
+                <div class="rule-card" id="rule-card-symbols">
+                  <div class="rule-card-left">
+                    <button type="button" class="rule-switch" id="sw-symbols" aria-pressed="true" aria-label="Toggle symbols"></button>
+                    <div>
+                      <div class="rule-card-title">Symbols</div>
+                      <div class="rule-card-sub">!@#$ minimum</div>
+                    </div>
+                  </div>
+                  <div class="stepper">
+                    <button type="button" class="step-btn" data-step="symbols" data-delta="-1">−</button>
+                    <span class="step-val" id="min-symbols-val">2</span>
+                    <button type="button" class="step-btn" data-step="symbols" data-delta="1">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="gen-sub-row" id="gen-ambig-row">
+                <button type="button" class="pill-toggle-btn is-arch" id="btn-gen-no-ambig" aria-pressed="true">
+                  <svg class="ic-sm"><use href="#i-check"/></svg>
+                  <span>Exclude ambiguous (I, l, 1, O, 0)</span>
+                </button>
+                <span class="gen-preset-note" id="gen-rule-summary">Min 13 required · 7 random fill</span>
+              </div>
+            </div>
+
+            <div id="gen-controls-passphrase" class="gen-controls" hidden>
+              <div class="field">
+                <div class="field-row">
+                  <label for="gen-words">Words</label>
+                  <span class="mono-badge" id="gen-words-val">5 words</span>
+                </div>
+                <input id="gen-words" type="range" min="3" max="9" value="5" />
+              </div>
+              <div class="inline-row">
+                <div class="field" style="max-width:180px">
+                  <label for="gen-sep">Separator</label>
+                  <select id="gen-sep">
+                    <option value="-">Hyphen (-)</option>
+                    <option value=".">Dot (.)</option>
+                    <option value="_">Underscore (_)</option>
+                    <option value=" ">Space</option>
+                  </select>
+                </div>
+                <button type="button" class="pill-toggle-btn is-arch" id="btn-gen-cap" aria-pressed="true"><span>Capitalize words</span></button>
+                <button type="button" class="pill-toggle-btn is-arch" id="btn-gen-num" aria-pressed="true"><span>Include number</span></button>
+              </div>
+            </div>
+
+            <div class="card-footer-actions">
+              <button type="button" class="btn btn-primary" id="btn-gen-save">
+                <svg class="ic"><use href="#i-plus"/></svg>
+                <span>Save to Vault</span>
+              </button>
+              <button type="button" class="btn btn-soft" id="btn-gen-save-preset">
+                <svg class="ic"><use href="#i-sliders"/></svg>
+                <span>Save as Default Rule</span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="btn-gen-copy-main">
+                <svg class="ic"><use href="#i-copy"/></svg>
+                <span>Copy with Auto-Clear</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: GUARD WALL AUDIT -->
+        <section id="view-audit" class="view" hidden>
+          <div class="view-head">
+            <div>
+              <span class="eyebrow">IN-MEMORY HYGIENE + HIBP K-ANONYMITY</span>
+              <h2>Guard Wall Audit</h2>
+              <p class="muted">Offline scan for weak, reused, stale, or HTTP credentials — plus on-demand Have I Been Pwned leak checks.</p>
+            </div>
+            <div class="inline-row">
+              <button type="button" class="btn btn-primary" id="btn-hibp-audit">
+                <svg class="ic"><use href="#i-shield"/></svg>
+                <span>Check Leaked Passwords</span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="btn-audit-refresh">
+                <svg class="ic"><use href="#i-refresh"/></svg>
+                <span>Re-scan</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="audit-hero-card" id="audit-hero-card">
+            <div class="score-left">
+              <div class="score-ring-wrap">
+                <svg class="score-ring" viewBox="0 0 120 120">
+                  <circle class="ring-bg" cx="60" cy="60" r="50" />
+                  <circle class="ring-fg" id="audit-ring-fg" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314" />
+                </svg>
+                <div class="score-center">
+                  <strong id="audit-score-num">100</strong>
+                  <span>/ 100</span>
+                </div>
+              </div>
+              <div>
+                <span class="audit-alert-pill" id="audit-alert-pill" hidden>
+                  <svg class="ic-sm"><use href="#i-alert"/></svg>
+                  <span id="audit-alert-text">Action needed</span>
+                </span>
+                <h3 id="audit-status-title">Guard Wall Clear</h3>
+                <p class="muted" id="audit-status-desc" style="margin:0;font-size:.9rem">Checking vault hygiene...</p>
+                <p class="mono-sm muted" id="hibp-status-note" style="margin:.35rem 0 0">HIBP check is on-demand (sends only first 5 SHA-1 chars — never your password).</p>
+              </div>
+            </div>
+            <img id="audit-hero-img" src="/static/assets/mascots/mascot-audit-shield.png?v=2" alt="Casual User pointing at checkmark shield" class="audit-cutout-img" />
+          </div>
+
+          <div class="stat-strip" id="audit-stat-strip">
+            <button type="button" class="stat-tile active" data-audit-tab="leaked" id="tile-leaked"><span class="stat-num" id="cnt-leaked">—</span><span>Leaked (HIBP)</span></button>
+            <button type="button" class="stat-tile" data-audit-tab="weak" id="tile-weak"><span class="stat-num" id="cnt-weak">0</span><span>Weak</span></button>
+            <button type="button" class="stat-tile" data-audit-tab="reused" id="tile-reused"><span class="stat-num" id="cnt-reused">0</span><span>Reused</span></button>
+            <button type="button" class="stat-tile" data-audit-tab="stale" id="tile-stale"><span class="stat-num" id="cnt-stale">0</span><span>Aged &gt;180d</span></button>
+            <button type="button" class="stat-tile" data-audit-tab="http" id="tile-http"><span class="stat-num" id="cnt-http">0</span><span>HTTP URLs</span></button>
+            <button type="button" class="stat-tile" data-audit-tab="missing_2fa" id="tile-no2fa"><span class="stat-num" id="cnt-no2fa">0</span><span>Missing 2FA</span></button>
+          </div>
+
+          <div class="card mt-md">
+            <div id="audit-findings-list" class="findings-list"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: BACKUPS & IMPORT -->
+        <section id="view-backups" class="view" hidden>
+          <div class="studio-hero-card t-sand">
+            <div>
+              <span class="eyebrow">PORTABLE ENCRYPTED SNAPSHOTS</span>
+              <h2>Backups &amp; Import</h2>
+              <p class="muted">Create standalone AES-256-GCM <code>.cstore</code> backups or import Chrome/Bitwarden CSV exports.</p>
+            </div>
+            <img src="/static/assets/mascots/mascot-backups-tray.png?v=2" alt="Casual User organizing encrypted backup cards" class="studio-hero-img" />
+          </div>
+
+          <div class="pill-tabs" id="backup-tabs">
+            <button type="button" class="pill-tab active" data-bk-tab="export">Encrypted Backups</button>
+            <button type="button" class="pill-tab" data-bk-tab="csv">Import CSV</button>
+          </div>
+
+          <div id="bk-panel-export" class="two-col">
+            <div class="card">
+              <h3>Create Encrypted Backup</h3>
+              <p class="muted" style="font-size:.88rem">Saves a password-protected <code>.cstore</code> file inside your local <code>backups/</code> folder and downloads a copy.</p>
+              <form id="form-create-backup" class="stack mt-md">
+                <div class="field">
+                  <label for="bk-passphrase">Backup passphrase (min 8 chars)</label>
+                  <input id="bk-passphrase" type="password" minlength="8" required placeholder="Use your master or a separate backup passphrase" />
+                </div>
+                <button type="submit" class="btn btn-primary">
+                  <svg class="ic"><use href="#i-download"/></svg>
+                  <span>Create &amp; Download .cstore Backup</span>
+                </button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3>Local Backup History</h3>
+              <p class="muted" style="font-size:.88rem">Restore encrypted snapshots directly from <code>backups/</code> or upload a <code>.cstore</code> file.</p>
+              <div id="backup-list" class="backup-list mt-sm"></div>
+              <div class="mt-md">
+                <label class="btn btn-ghost file-btn">
+                  <svg class="ic"><use href="#i-upload"/></svg>
+                  <span>Restore from .cstore File</span>
+                  <input id="bk-upload-input" type="file" accept=".cstore,.json" hidden />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div id="bk-panel-csv" class="card" hidden>
+            <h3>Import Chrome / Edge / Bitwarden CSV</h3>
+            <p class="muted" style="font-size:.88rem">Reads standard <code>name, url, username, password, note</code> columns and immediately encrypts every login into SQLite.</p>
+            <div class="stack mt-md">
+              <div>
+                <label class="btn btn-ghost file-btn">
+                  <svg class="ic"><use href="#i-upload"/></svg>
+                  <span>Load .csv File</span>
+                  <input id="csv-file-input" type="file" accept=".csv,text/csv" hidden />
+                </label>
+              </div>
+              <textarea id="csv-textarea" rows="7" placeholder="name,url,username,password,note&#10;GitHub,https://github.com,casuallyregistered,MyStrongPass123!,Personal account"></textarea>
+              <div>
+                <button type="button" class="btn btn-primary" id="btn-import-csv">Encrypt &amp; Import Logins</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: GUARD WALL SETTINGS -->
+        <section id="view-settings" class="view" hidden>
+          <div class="studio-hero-card t-sand">
+            <div>
+              <span class="eyebrow">LOCAL SECURITY POLICIES</span>
+              <h2>Guard Wall Settings</h2>
+              <p class="muted">Tune inactivity auto-lock, clipboard auto-clear, master passphrase rotation, and activity logs.</p>
+            </div>
+            <img src="/static/assets/mascots/mascot-lock-safe.png?v=4" alt="Casual User guarding the local safe and key" class="studio-hero-img" />
+          </div>
+
+          <div class="pill-tabs" id="settings-tabs">
+            <button type="button" class="pill-tab active" data-set-tab="policies">Guard Wall Policies</button>
+            <button type="button" class="pill-tab" data-set-tab="passphrase">Master Passphrase</button>
+            <button type="button" class="pill-tab" data-set-tab="events">Security Log</button>
+          </div>
+
+          <div id="set-panel-policies" class="card">
+            <form id="form-settings" class="stack">
+              <div class="two-col">
+                <div class="field">
+                  <label for="set-autolock">Auto-lock after inactivity (minutes)</label>
+                  <select id="set-autolock">
+                    <option value="1">1 minute (strict)</option>
+                    <option value="5">5 minutes</option>
+                    <option value="10">10 minutes (recommended)</option>
+                    <option value="30">30 minutes</option>
+                    <option value="60">60 minutes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="set-clipboard">Clear copied secrets after (seconds)</label>
+                  <select id="set-clipboard">
+                    <option value="10">10 seconds</option>
+                    <option value="15">15 seconds</option>
+                    <option value="30">30 seconds (recommended)</option>
+                    <option value="60">60 seconds</option>
+                  </select>
+                </div>
+              </div>
+              <div class="two-col">
+                <div class="field">
+                  <label for="set-density">Vault card density</label>
+                  <select id="set-density">
+                    <option value="comfortable">Comfortable</option>
+                    <option value="compact">Compact</option>
+                  </select>
+                </div>
+                <label class="toggle-chip" style="align-self:end">
+                  <input type="checkbox" id="set-strict" checked />
+                  <span>Strict Guard Wall (blur secrets on window blur)</span>
+                </label>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary">Save Guard Wall Policies</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="set-panel-passphrase" class="card" hidden>
+            <h3>Rotate Master Passphrase</h3>
+            <p class="muted" style="font-size:.88rem">Re-wraps your 256-bit vault encryption key with a fresh <code>scrypt</code> salt and nonce.</p>
+            <form id="form-rotate-pw" class="stack mt-md" style="max-width:460px">
+              <div class="field">
+                <label for="rot-current">Current master passphrase</label>
+                <input id="rot-current" type="password" required />
+              </div>
+              <div class="field">
+                <label for="rot-new">New master passphrase (min 8 chars)</label>
+                <input id="rot-new" type="password" minlength="8" required />
+              </div>
+              <div class="field">
+                <label for="rot-confirm">Confirm new passphrase</label>
+                <input id="rot-confirm" type="password" minlength="8" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Rotate Master Passphrase</button>
+            </form>
+          </div>
+
+          <div id="set-panel-events" class="card" hidden>
+            <h3>Local Security Activity Log</h3>
+            <p class="muted" style="font-size:.88rem">Metadata-only audit trail. Passwords and secrets are never recorded here.</p>
+            <div id="events-list" class="events-list mt-md"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT ENTRY MODAL -->
+  <dialog id="item-dialog" class="modal">
+    <form id="item-form" class="modal-box" method="dialog">
+      <div class="modal-head">
+        <h3 id="modal-title">New Vault Entry</h3>
+        <button type="button" class="icon-btn" id="btn-close-modal" aria-label="Close">✕</button>
+      </div>
+
+      <input type="hidden" id="item-id" />
+
+      <div class="two-col">
+        <div class="field ac-wrap">
+          <label for="item-title">Title</label>
+          <input id="item-title" type="text" required autocomplete="off" placeholder="e.g. Google, GitHub, Discord..." />
+          <div id="ac-title-menu" class="ac-menu" hidden></div>
+        </div>
+        <div class="field">
+          <label for="item-category">Category</label>
+          <select id="item-category">
+            <option value="login">Login</option>
+            <option value="api_key">API Key / Token</option>
+            <option value="card">Payment Card</option>
+            <option value="note">Secure Note</option>
+            <option value="passkey">Passkey / Recovery</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="two-col" id="grp-login">
+        <div class="field ac-wrap">
+          <label for="item-username">Username / Email</label>
+          <input id="item-username" type="text" autocomplete="off" placeholder="casuallyregistered@..." />
+          <div id="ac-user-menu" class="ac-menu" hidden></div>
+        </div>
+        <div class="field">
+          <label for="item-url">Website URL</label>
+          <input id="item-url" type="text" autocomplete="off" placeholder="https://www.google.com" />
+        </div>
+      </div>
+
+      <div class="field" id="grp-password">
+        <label for="item-password">Password / Secret Value</label>
+        <div class="input-with-btn">
+          <input id="item-password" type="password" placeholder="Enter or generate a strong secret" />
+          <button type="button" class="icon-btn" id="btn-item-eye" aria-pressed="false" title="Show password">
+            <svg class="ic"><use href="#i-eye"/></svg>
+          </button>
+          <button type="button" class="btn-gen-inline" id="btn-item-gen" title="Generate a unique Vault-grade password">
+            <svg class="ic-sm"><use href="#i-sparkle"/></svg>
+            <span>Generate</span>
+          </button>
+        </div>
+        <div class="strength-bar-wrap">
+          <div class="strength-track"><div class="strength-fill" id="item-strength-fill"></div></div>
+          <div class="gen-metrics">
+            <span class="mono-sm muted" id="item-strength-label">—</span>
+            <button type="button" class="btn-mini-pill" id="btn-item-hibp" title="Check via HIBP k-Anonymity (only first 5 SHA-1 chars sent)">
+              <svg class="ic-sm"><use href="#i-shield"/></svg>
+              <span>Check Leak</span>
+            </button>
+          </div>
+        </div>
+        <div id="item-breach-banner" class="breach-banner" hidden></div>
+        <div id="item-reuse-warn" class="reuse-warn" hidden>
+          <svg class="ic-sm"><use href="#i-alert"/></svg>
+          <span id="item-reuse-text"></span>
+        </div>
+      </div>
+
+      <div class="field" id="grp-totp">
+        <label for="item-totp">2FA / TOTP Secret or <code>otpauth://</code> URI (optional)</label>
+        <input id="item-totp" type="text" placeholder="Base32 key or otpauth://totp/..." />
+      </div>
+
+      <div id="grp-card" class="two-col" hidden>
+        <div class="field"><label for="item-card-holder">Cardholder</label><input id="item-card-holder" type="text" /></div>
+        <div class="field"><label for="item-card-number">Card number</label><input id="item-card-number" type="text" placeholder="•••• •••• •••• ••••" /></div>
+        <div class="field"><label for="item-card-expiry">Expiry (MM/YY)</label><input id="item-card-expiry" type="text" placeholder="08/29" /></div>
+        <div class="field"><label for="item-card-cvv">CVV</label><input id="item-card-cvv" type="password" placeholder="•••" /></div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="item-tags">Tags (comma separated)</label>
+          <input id="item-tags" type="text" placeholder="work, dev, workshop" />
+        </div>
+        <div class="field">
+          <label>Entry Status</label>
+          <div class="pill-toggle-group">
+            <input type="checkbox" id="item-favorite" hidden />
+            <input type="checkbox" id="item-archived" hidden />
+            <button type="button" class="pill-toggle-btn is-fav" id="btn-toggle-fav" aria-pressed="false">
+              <svg class="ic-sm"><use href="#i-star"/></svg>
+              <span>Favorite</span>
+            </button>
+            <button type="button" class="pill-toggle-btn is-arch" id="btn-toggle-arch" aria-pressed="false">
+              <svg class="ic-sm"><use href="#i-archive"/></svg>
+              <span>Archived</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="item-notes">Encrypted Notes</label>
+        <textarea id="item-notes" rows="3" placeholder="Recovery codes, SSH notes, or reminders..."></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger-ghost" id="btn-delete-item" hidden>
+          <svg class="ic"><use href="#i-trash"/></svg>
+          <span>Delete</span>
+        </button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-ghost" id="btn-cancel-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-item">Save Encrypted Entry</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- CTRL+K QUICK COMMAND PALETTE -->
+  <dialog id="palette-dialog" class="palette">
+    <div class="palette-head">
+      <svg class="ic muted-ic"><use href="#i-search"/></svg>
+      <input id="palette-input" type="search" placeholder="Jump to entry, copy password, or run action..." autocomplete="off" />
+      <kbd style="font:400 .7rem var(--mono);padding:.12rem .4rem;border-radius:6px;background:var(--sand);color:var(--muted)">ESC</kbd>
+    </div>
+    <ul id="palette-list" class="palette-list"></ul>
+    <div class="palette-foot">
+      <span>↑↓ navigate · Enter select</span>
+      <span>CasuallyStored Quick Palette</span>
+    </div>
+  </dialog>
+
+  <!-- FLOATING TOAST & CLIPBOARD AUTO-CLEAR BAR -->
+  <div id="toast-bar" class="toast-bar" hidden>
+    <svg class="ic"><use href="#i-check"/></svg>
+    <span id="toast-msg">Copied</span>
+    <button type="button" class="toast-btn" id="toast-clear-btn" hidden>Clear now</button>
+  </div>
+
+  <script src="/static/app.js?v=4"></script>
+</body>
+</html>

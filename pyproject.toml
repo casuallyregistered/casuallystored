@@ -1,0 +1,12 @@
+[project]
+name = "casuallystored"
+version = "1.0.0"
+description = "Self-hosted local-first encrypted password manager and Guard Wall studio for Casual Workshop."
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp>=3.10.0",
+    "cryptography>=43.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

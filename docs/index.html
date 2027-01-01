@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CasuallyStored — Local Encrypted Password Vault &amp; Guard Wall</title>
+  <meta name="description" content="A calm, self-hosted password manager, offline 2FA authenticator, password generator, HIBP leak checker, and encrypted archive studio for Casual Workshop — running locally on 127.0.0.1." />
+  <meta name="keywords" content="password manager, local-first, self-hosted, AES-256-GCM, scrypt, SQLite, 2FA, TOTP, HIBP, k-anonymity, encrypted vault, Python" />
+  <meta name="author" content="Casual User (@casuallyregistered)" />
+  <meta name="theme-color" content="#faf7f1" />
+  <link rel="canonical" href="https://casuallyregistered.github.io/casuallystored/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CasuallyStored · Casual Workshop" />
+  <meta property="og:url" content="https://casuallyregistered.github.io/casuallystored/" />
+  <meta property="og:title" content="CasuallyStored — Local Encrypted Password Vault" />
+  <meta property="og:description" content="Envelope-encrypted SQLite vault, offline RFC 6238 2FA, Guard Wall hygiene audit, and .cstore backups with zero cloud sync." />
+  <meta property="og:image" content="https://casuallyregistered.github.io/casuallystored/assets/brand/project-banner.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CasuallyStored — Local Encrypted Password Vault" />
+  <meta name="twitter:description" content="Local-first encrypted password vault, offline 2FA authenticator, and Guard Wall audit running on 127.0.0.1." />
+  <meta name="twitter:image" content="https://casuallyregistered.github.io/casuallystored/assets/brand/project-banner.png" />
+  <link rel="icon" type="image/png" href="./assets/brand/app-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Editorial SVG Icon Sprite (zero emojis) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/><circle cx="12" cy="16" r="1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.8-3.1 8.4-7.5 9.8-4.4-1.4-7.5-5-7.5-9.8V6L12 3z"/><path d="M9.2 12.2l1.9 1.9 3.8-4"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9"/><path d="M17 12v3"/><path d="M20 12v2.5"/></symbol>
+    <symbol id="i-puzzle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 13.5a2 2 0 1 1 0 4V20a1 1 0 0 1-1 1h-3a2 2 0 1 1-4 0H8.5a1 1 0 0 1-1-1v-2.5a2 2 0 1 0 0-4V10a1 1 0 0 1 1-1H11a2 2 0 1 1 4 0h3.5a1 1 0 0 1 1 1v3.5z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></symbol>
+  </svg>
+
+  <!-- Sticky Editorial Header -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <img src="./assets/brand/app-icon.png" alt="CasuallyStored" width="36" height="36" />
+        <div>
+          <strong>CasuallyStored</strong>
+          <span>Casual Workshop</span>
+        </div>
+      </a>
+
+      <nav class="topnav" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="#security">Guard Wall</a>
+        <a href="#underground">Underground</a>
+        <a href="#quickstart">Quick Start</a>
+      </nav>
+
+      <a class="btn primary small" href="https://github.com/casuallyregistered/casuallystored" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="section hero-section">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="eyebrow">Local-first · scrypt + AES-256-GCM · 127.0.0.1</span>
+            <h1>Your calm, encrypted password vault.</h1>
+            <p class="lead">
+              CasuallyStored keeps your logins, API tokens, cards, offline 2FA codes, and encrypted <code>.cstore</code> backups inside one local SQLite vault — with zero cloud sync.
+            </p>
+            <div class="hero-actions">
+              <a class="btn primary" href="#quickstart">Quick Start</a>
+              <a class="btn secondary" href="#underground">Coming Soon</a>
+            </div>
+          </div>
+
+          <figure class="hero-art">
+            <span class="hero-blob" aria-hidden="true"></span>
+            <img src="./assets/mascots/mascot-lock-safe.png" alt="Casual User mascot beside a terracotta vault safe and key" />
+          </figure>
+        </div>
+
+        <div class="stats-row" aria-label="Core architecture summary">
+          <div class="stat-card apricot">
+            <span class="stat-label">Vault Cipher</span>
+            <strong class="stat-value">AES-256-GCM</strong>
+          </div>
+          <div class="stat-card sage">
+            <span class="stat-label">Key Derivation</span>
+            <strong class="stat-value">scrypt</strong>
+          </div>
+          <div class="stat-card lavender">
+            <span class="stat-label">Offline 2FA</span>
+            <strong class="stat-value">RFC 6238</strong>
+          </div>
+          <div class="stat-card sand">
+            <span class="stat-label">Local Bind</span>
+            <strong class="stat-value">127.0.0.1</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Feature Showcase -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Inside the studio</span>
+          <h2>Five focused views, one encrypted local vault.</h2>
+          <p class="muted">Every credential, note, and TOTP secret is encrypted individually with a unique 96-bit nonce and item-bound AAD before touching SQLite.</p>
+        </div>
+
+        <div class="pill-tabs" role="tablist" aria-label="CasuallyStored modules">
+          <button type="button" class="pill-tab" role="tab" data-feature-tab="vault" aria-selected="true">Vault &amp; Entries</button>
+          <button type="button" class="pill-tab" role="tab" data-feature-tab="totp" aria-selected="false">2FA Authenticator</button>
+          <button type="button" class="pill-tab" role="tab" data-feature-tab="generator" aria-selected="false">Password Generator</button>
+          <button type="button" class="pill-tab" role="tab" data-feature-tab="audit" aria-selected="false">Guard Wall Audit</button>
+          <button type="button" class="pill-tab" role="tab" data-feature-tab="backups" aria-selected="false">Backups &amp; Import</button>
+        </div>
+
+        <div class="showcase-card">
+          <div class="showcase-copy">
+            <span class="eyebrow" id="feat-eyebrow">Encrypted Studio</span>
+            <h3 id="feat-title">All Entries &amp; Local Vault</h3>
+            <p class="muted" id="feat-desc">Store logins, API keys, payment cards, secure notes, and recovery records with instant Ctrl+K command palette search, smart autocomplete, and auto-clearing clipboard copy.</p>
+            <ul class="feature-list" id="feat-bullets">
+              <li>Per-entry AES-256-GCM envelope encryption in SQLite WAL mode</li>
+              <li>Categories for Logins, Cards, API Keys, Notes, Favorites &amp; Archived</li>
+              <li>Privacy blur on window switch and configurable clipboard auto-clear</li>
+            </ul>
+            <div class="showcase-meta">
+              <span class="meta-chip" id="feat-chip-1">Zero plaintext at rest</span>
+              <span class="meta-chip" id="feat-chip-2">Ctrl+K Palette</span>
+            </div>
+          </div>
+
+          <div class="showcase-visual tone-sand" id="feat-visual">
+            <img id="feat-mascot" src="./assets/mascots/mascot-vault-laptop.png" alt="Casual User mascot beside a terracotta laptop" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security & Guard Wall -->
+    <section class="section" id="security">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Guard Wall architecture</span>
+          <h2>Simple on the surface, strict underneath.</h2>
+          <p class="muted">No telemetry, no external account, and no secret ever written to disk in plaintext.</p>
+        </div>
+
+        <div class="three-col">
+          <article class="info-card">
+            <span class="mono-chip">envelope encryption</span>
+            <h3>scrypt + AES-256-GCM</h3>
+            <p class="muted">A random 256-bit vault key is wrapped with salted <code>scrypt</code> (<code>N=32768</code>). Rotating your master passphrase only re-wraps the key.</p>
+          </article>
+
+          <article class="info-card">
+            <span class="mono-chip">memory &amp; lock wall</span>
+            <h3>Auto-lock &amp; key zeroing</h3>
+            <p class="muted">Inactivity timeout clears key material in memory, with exponential unlock backoff, per-session CSRF headers, and <code>no-store</code> responses.</p>
+          </article>
+
+          <article class="info-card">
+            <span class="mono-chip">k-anonymity audits</span>
+            <h3>Private leak checks</h3>
+            <p class="muted">Offline scan flags weak, reused, stale, or HTTP entries. On-demand HIBP checks only send the first 5 SHA-1 prefix characters.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio Art Strip -->
+    <section class="section" id="artwork">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Built-in art kit</span>
+          <h2>Cohesive Casual User studio cutouts.</h2>
+          <p class="muted">Warm, quiet artwork paired to every tool inside the app.</p>
+        </div>
+
+        <div class="art-grid">
+          <figure class="art-tile sand">
+            <img src="./assets/mascots/mascot-vault-laptop.png" alt="Vault mascot with laptop" loading="lazy" />
+            <figcaption>Vault</figcaption>
+          </figure>
+          <figure class="art-tile lavender">
+            <img src="./assets/mascots/mascot-totp-token.png" alt="2FA Authenticator mascot holding token card" loading="lazy" />
+            <figcaption>2FA Studio</figcaption>
+          </figure>
+          <figure class="art-tile apricot">
+            <img src="./assets/mascots/mascot-generator-toggles.png" alt="Password Generator mascot sliding toggles" loading="lazy" />
+            <figcaption>Generator</figcaption>
+          </figure>
+          <figure class="art-tile sage">
+            <img src="./assets/mascots/mascot-audit-shield.png" alt="Guard Wall Audit mascot pointing at shield" loading="lazy" />
+            <figcaption>Guard Wall</figcaption>
+          </figure>
+          <figure class="art-tile sand-alt">
+            <img src="./assets/mascots/mascot-backups-tray.png" alt="Backups mascot organizing archive cards" loading="lazy" />
+            <figcaption>Backups</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNDERGROUND: Light, Warm, Calm Editorial Design + Featherweight Non-Resetting Countdown -->
+    <section class="section" id="underground">
+      <div class="container">
+        <div class="underground-card">
+          <div class="ug-head">
+            <div>
+              <span class="eyebrow">Underground · Workshop queue</span>
+              <h2>Coming next from the workshop.</h2>
+              <p class="muted">Two local companions are finishing up before release. The browser extension is kept out of this public Pages publish until launch.</p>
+            </div>
+
+            <!-- Light, airy fixed countdown pill -->
+            <div class="countdown-calm" aria-live="polite">
+              <div class="cd-top-row">
+                <span class="status-dot"></span>
+                <span class="mono-sm" id="ug-timer-status">Next drop in</span>
+              </div>
+              <div class="cd-inline">
+                <div class="cd-unit"><strong id="cd-days">06</strong><span>d</span></div>
+                <span class="cd-sep">·</span>
+                <div class="cd-unit"><strong id="cd-hours">23</strong><span>h</span></div>
+                <span class="cd-sep">·</span>
+                <div class="cd-unit"><strong id="cd-mins">59</strong><span>m</span></div>
+                <span class="cd-sep">·</span>
+                <div class="cd-unit"><strong id="cd-secs">59</strong><span>s</span></div>
+              </div>
+              <div class="cd-bar"><div class="cd-bar-fill" id="cd-progress-fill"></div></div>
+              <span class="mono-sm cd-target" id="cd-target-label">Fixed · Jan 8, 2027 · 09:00 UTC</span>
+            </div>
+          </div>
+
+          <div class="ug-grid">
+            <article class="ug-item lavender">
+              <div class="ug-item-top">
+                <div class="ug-icon"><svg class="ic"><use href="#i-puzzle"/></svg></div>
+                <span class="ug-tag">Excluded from Pages</span>
+              </div>
+              <h3>Browser Extension</h3>
+              <p class="muted">Manifest V3 companion for Chrome, Edge, and Brave — one-click autofill, TOTP quick-copy, and passkeys bridged strictly to <code>127.0.0.1:8775</code>.</p>
+            </article>
+
+            <article class="ug-item sage">
+              <div class="ug-item-top">
+                <div class="ug-icon"><svg class="ic"><use href="#i-monitor"/></svg></div>
+                <span class="ug-tag">Packaging · Soon</span>
+              </div>
+              <h3>Windows Software</h3>
+              <p class="muted">Standalone desktop installer with system-tray quick lock, instant wake shortcut, and local <code>.cstore</code> backup compatibility — no Python setup needed.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start (Benchmate 3-step pastel cards) -->
+    <section class="section" id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Self-hosted in minutes</span>
+          <h2>Run CasuallyStored locally on your own machine.</h2>
+          <p class="muted">No external database or cloud subscription required. The studio binds strictly to <code>127.0.0.1:8775</code>.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card apricot">
+            <span class="step-num">01</span>
+            <h3>Install dependencies</h3>
+            <p class="muted">Requires Python 3.11+ with <code>aiohttp</code> and <code>cryptography</code>.</p>
+            <div class="cmd-pill">
+              <code id="cmd-1">pip install -r requirements.txt</code>
+              <button type="button" class="copy-btn" data-copy-target="cmd-1">Copy</button>
+            </div>
+          </article>
+
+          <article class="step-card sage">
+            <span class="step-num">02</span>
+            <h3>Launch vault studio</h3>
+            <p class="muted">Start the local server or double-click <code>run-casuallystored.bat</code> on Windows.</p>
+            <div class="cmd-pill">
+              <code id="cmd-2">python main.py</code>
+              <button type="button" class="copy-btn" data-copy-target="cmd-2">Copy</button>
+            </div>
+          </article>
+
+          <article class="step-card lavender">
+            <span class="step-num">03</span>
+            <h3>Verify security suite</h3>
+            <p class="muted">Run all 18 tests covering crypto, TOTP RFC vectors, Guard Wall, and backups.</p>
+            <div class="cmd-pill">
+              <code id="cmd-3">python -m pytest -q</code>
+              <button type="button" class="copy-btn" data-copy-target="cmd-3">Copy</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./assets/brand/app-icon.png" alt="" width="28" height="28" />
+        <span><strong>CasuallyStored</strong> · Casual Workshop</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://casuallyregistered.github.io/casuallyregistered/" target="_blank" rel="noopener noreferrer">Casual User</a>
+        <a href="https://casuallyregistered.github.io/benchmate/" target="_blank" rel="noopener noreferrer">Benchmate</a>
+        <a href="#top" class="back-top"><svg class="ic-sm"><use href="#i-arrow-up"/></svg> Top</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
