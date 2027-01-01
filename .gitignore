@@ -11,4 +11,6 @@ backups/
 *.db-shm
 *.cstore
 extension/
+tests/
+playground/
 HANDOFF.md
